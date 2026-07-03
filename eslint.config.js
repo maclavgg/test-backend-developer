@@ -8,4 +8,15 @@ export default tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
   },
+  {
+    // The hand-rolled CQRS bus is keyed by class constructor and stores
+    // heterogeneous handlers; `any`/`Function` here are the deliberate
+    // erasure point documented in design §3.2 (ADR 0004), not sloppiness.
+    files: ['src/shared/cqrs/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-function-type': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
+    },
+  },
 );
