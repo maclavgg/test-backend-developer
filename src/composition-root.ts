@@ -1,0 +1,96 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+
+import { CancelAttendanceCommand } from './contexts/attendance/application/CancelAttendanceCommand.js';
+import { CancelAttendanceCommandHandler } from './contexts/attendance/application/CancelAttendanceCommandHandler.js';
+import { ListAttendeesQuery } from './contexts/attendance/application/ListAttendeesQuery.js';
+import { ListAttendeesQueryHandler } from './contexts/attendance/application/ListAttendeesQueryHandler.js';
+import { SetAttendanceCommand } from './contexts/attendance/application/SetAttendanceCommand.js';
+import { SetAttendanceCommandHandler } from './contexts/attendance/application/SetAttendanceCommandHandler.js';
+import type { AttendanceRepository } from './contexts/attendance/domain/AttendanceRepository.js';
+import { registerAttendanceRoutes } from './contexts/attendance/infrastructure/http/routes.js';
+import { InMemoryAttendanceRepository } from './contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
+import { SqliteAttendanceRepository } from './contexts/attendance/infrastructure/SqliteAttendanceRepository.js';
+import { GetEventDetailQuery } from './contexts/events/application/GetEventDetailQuery.js';
+import { GetEventDetailQueryHandler } from './contexts/events/application/GetEventDetailQueryHandler.js';
+import { ListEventsQuery } from './contexts/events/application/ListEventsQuery.js';
+import { ListEventsQueryHandler } from './contexts/events/application/ListEventsQueryHandler.js';
+import type { EventRepository } from './contexts/events/domain/EventRepository.js';
+import { registerEventRoutes } from './contexts/events/infrastructure/http/routes.js';
+import { InMemoryEventRepository } from './contexts/events/infrastructure/InMemoryEventRepository.js';
+import { SqliteEventRepository } from './contexts/events/infrastructure/SqliteEventRepository.js';
+import { Dispatcher } from './shared/cqrs/Dispatcher.js';
+import { registerErrorHandler } from './shared/http/errorHandler.js';
+import { createIdentityPreHandler } from './shared/http/preHandlers/identityPreHandler.js';
+import type { UserRepository } from './shared/identity/domain/UserRepository.js';
+import { InMemoryUserRepository } from './shared/identity/infrastructure/InMemoryUserRepository.js';
+import { SqliteUserRepository } from './shared/identity/infrastructure/SqliteUserRepository.js';
+import { createConnection } from './shared/persistence/sqlite/connection.js';
+
+export interface Config {
+  nodeEnv: 'test' | 'development' | 'production';
+  dbPath: string;
+}
+
+export interface Repositories {
+  events: EventRepository;
+  attendance: AttendanceRepository;
+  users: UserRepository;
+}
+
+// The composition root is the only place that knows concrete adapters
+// (design §6): test -> in-memory, dev/prod -> sqlite. Integration tests can
+// still exercise the real sqlite adapter by injecting a non-'test' config
+// with dbPath=':memory:' (design §5.2), without touching NODE_ENV.
+export function buildRepositories(config: Config): Repositories {
+  if (config.nodeEnv === 'test') {
+    return {
+      events: new InMemoryEventRepository(),
+      attendance: new InMemoryAttendanceRepository(),
+      users: new InMemoryUserRepository(),
+    };
+  }
+
+  const db = createConnection(config.dbPath);
+  return {
+    events: new SqliteEventRepository(db),
+    attendance: new SqliteAttendanceRepository(db),
+    users: new SqliteUserRepository(db),
+  };
+}
+
+function buildDispatcher(repositories: Repositories): Dispatcher {
+  const dispatcher = new Dispatcher();
+
+  dispatcher.register(ListEventsQuery, new ListEventsQueryHandler(repositories.events));
+  dispatcher.register(GetEventDetailQuery, new GetEventDetailQueryHandler(repositories.events));
+  dispatcher.register(
+    SetAttendanceCommand,
+    new SetAttendanceCommandHandler(repositories.events, repositories.attendance, repositories.users),
+  );
+  dispatcher.register(
+    CancelAttendanceCommand,
+    new CancelAttendanceCommandHandler(repositories.events, repositories.attendance),
+  );
+  dispatcher.register(
+    ListAttendeesQuery,
+    new ListAttendeesQueryHandler(repositories.events, repositories.attendance, repositories.users),
+  );
+
+  return dispatcher;
+}
+
+// Manual wiring, no DI container (design §6, ADR 0001): this function IS the
+// visible dependency graph. Order: repositories -> handlers -> dispatcher ->
+// pre-handler -> Fastify app (routes + schemas + error handler).
+export function buildApp(config: Config): FastifyInstance {
+  const repositories = buildRepositories(config);
+  const dispatcher = buildDispatcher(repositories);
+  const identityPreHandler = createIdentityPreHandler(repositories.users);
+
+  const app = Fastify();
+  registerErrorHandler(app);
+  registerEventRoutes(app, dispatcher);
+  registerAttendanceRoutes(app, dispatcher, identityPreHandler);
+
+  return app;
+}
