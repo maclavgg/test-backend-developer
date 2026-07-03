@@ -1,0 +1,17 @@
+import type { EventId } from '../../events/domain/EventId.js';
+import type { Attendance } from './Attendance.js';
+import type { UserId } from './UserId.js';
+
+export interface UpsertResult {
+  attendance: Attendance;
+  // true => new row (HTTP 201); false => existing row was replaced (HTTP 200)
+  created: boolean;
+}
+
+export interface AttendanceRepository {
+  upsert(attendance: Attendance): Promise<UpsertResult>;
+  // Idempotent: removing a non-existent attendance must not throw.
+  remove(userId: UserId, eventId: EventId): Promise<void>;
+  findConfirmedByEvent(eventId: EventId): Promise<Attendance[]>;
+  find(userId: UserId, eventId: EventId): Promise<Attendance | null>;
+}
