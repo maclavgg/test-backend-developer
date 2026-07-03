@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Attendance } from '../../../../src/contexts/attendance/domain/Attendance.js';
 import { AttendanceStatus } from '../../../../src/contexts/attendance/domain/AttendanceStatus.js';
-import { UserId } from '../../../../src/contexts/attendance/domain/UserId.js';
 import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
+import { UserId } from '../../../../src/shared/identity/domain/UserId.js';
 
 describe('Attendance', () => {
   it('builds an attendance identified by the (userId, eventId) pair', () => {

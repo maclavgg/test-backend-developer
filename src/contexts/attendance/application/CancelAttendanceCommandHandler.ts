@@ -3,7 +3,7 @@ import { EventId } from '../../events/domain/EventId.js';
 import type { EventRepository } from '../../events/domain/EventRepository.js';
 import { EventNotFoundError } from '../../events/domain/errors.js';
 import type { AttendanceRepository } from '../domain/AttendanceRepository.js';
-import { UserId } from '../domain/UserId.js';
+import { UserId } from '../../../shared/identity/domain/UserId.js';
 import type { CancelAttendanceCommand } from './CancelAttendanceCommand.js';
 
 export class CancelAttendanceCommandHandler implements CommandHandler<CancelAttendanceCommand, void> {

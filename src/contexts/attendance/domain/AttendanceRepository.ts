@@ -1,6 +1,6 @@
 import type { EventId } from '../../events/domain/EventId.js';
+import type { UserId } from '../../../shared/identity/domain/UserId.js';
 import type { Attendance } from './Attendance.js';
-import type { UserId } from './UserId.js';
 
 export interface UpsertResult {
   attendance: Attendance;

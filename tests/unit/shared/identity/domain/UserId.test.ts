@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UserId } from '../../../../src/contexts/attendance/domain/UserId.js';
+import { UserId } from '../../../../../src/shared/identity/domain/UserId.js';
 
 describe('UserId', () => {
   it('creates an id from a non-empty string', () => {

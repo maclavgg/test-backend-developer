@@ -7,7 +7,7 @@ import { EventNotFoundError } from '../../events/domain/errors.js';
 import { Attendance } from '../domain/Attendance.js';
 import { AttendanceStatus } from '../domain/AttendanceStatus.js';
 import type { AttendanceRepository } from '../domain/AttendanceRepository.js';
-import { UserId } from '../domain/UserId.js';
+import { UserId } from '../../../shared/identity/domain/UserId.js';
 import type { SetAttendanceCommand } from './SetAttendanceCommand.js';
 
 export interface SetAttendanceResult {

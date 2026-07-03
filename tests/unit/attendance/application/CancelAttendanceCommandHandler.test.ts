@@ -5,12 +5,12 @@ import { CancelAttendanceCommandHandler } from '../../../../src/contexts/attenda
 import { SetAttendanceCommand } from '../../../../src/contexts/attendance/application/SetAttendanceCommand.js';
 import { SetAttendanceCommandHandler } from '../../../../src/contexts/attendance/application/SetAttendanceCommandHandler.js';
 import { InMemoryAttendanceRepository } from '../../../../src/contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
-import { UserId } from '../../../../src/contexts/attendance/domain/UserId.js';
 import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
 import { Event } from '../../../../src/contexts/events/domain/Event.js';
 import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
 import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
 import { User } from '../../../../src/shared/identity/domain/User.js';
+import { UserId } from '../../../../src/shared/identity/domain/UserId.js';
 import { InMemoryUserRepository } from '../../../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
 
 function buildHandlers() {

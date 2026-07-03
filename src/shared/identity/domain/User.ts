@@ -1,7 +1,4 @@
-// UserId is defined in the attendance context (design §1.2); identity reuses
-// it rather than duplicating an id value object, since a user's identity is
-// the same concept across both contexts.
-import { UserId } from '../../../contexts/attendance/domain/UserId.js';
+import { UserId } from './UserId.js';
 
 export interface UserPrimitives {
   id: string;

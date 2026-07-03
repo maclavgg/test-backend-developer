@@ -1,4 +1,4 @@
-import type { UserId } from '../../../contexts/attendance/domain/UserId.js';
+import type { UserId } from '../domain/UserId.js';
 import type { User } from '../domain/User.js';
 import type { UserRepository } from '../domain/UserRepository.js';
 

@@ -1,6 +1,6 @@
 import type { EventId } from '../../events/domain/EventId.js';
+import type { UserId } from '../../../shared/identity/domain/UserId.js';
 import type { AttendanceStatus } from './AttendanceStatus.js';
-import type { UserId } from './UserId.js';
 
 // Entity: identity is the (UserId, EventId) pair, not object reference.
 // Changing one's mind means replacing the AttendanceStatus, not mutating it.
