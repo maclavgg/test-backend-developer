@@ -1,5 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 
+import { seedIfEmpty } from '../db/seed.js';
 import { CancelAttendanceCommand } from './contexts/attendance/application/CancelAttendanceCommand.js';
 import { CancelAttendanceCommandHandler } from './contexts/attendance/application/CancelAttendanceCommandHandler.js';
 import { ListAttendeesQuery } from './contexts/attendance/application/ListAttendeesQuery.js';
@@ -51,6 +52,7 @@ export function buildRepositories(config: Config): Repositories {
   }
 
   const db = createConnection(config.dbPath);
+  seedIfEmpty(db);
   return {
     events: new SqliteEventRepository(db),
     attendance: new SqliteAttendanceRepository(db),
