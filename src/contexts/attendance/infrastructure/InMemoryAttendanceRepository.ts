@@ -1,7 +1,7 @@
 import type { EventId } from '../../events/domain/EventId.js';
 import type { Attendance } from '../domain/Attendance.js';
 import type { AttendanceRepository, UpsertResult } from '../domain/AttendanceRepository.js';
-import type { UserId } from '../../../shared/identity/domain/UserId.js';
+import type { UserId } from '../../../shared/domain/identity/UserId.js';
 
 function key(userId: UserId, eventId: EventId): string {
   return `${userId.toString()}::${eventId.toString()}`;

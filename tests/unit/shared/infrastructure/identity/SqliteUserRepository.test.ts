@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { createConnection } from '../../../../../src/shared/persistence/sqlite/connection.js';
-import { UserId } from '../../../../../src/shared/identity/domain/UserId.js';
-import { SqliteUserRepository } from '../../../../../src/shared/identity/infrastructure/SqliteUserRepository.js';
+import { createConnection } from '../../../../../src/shared/infrastructure/persistence/sqlite/connection.js';
+import { UserId } from '../../../../../src/shared/domain/identity/UserId.js';
+import { SqliteUserRepository } from '../../../../../src/shared/infrastructure/identity/SqliteUserRepository.js';
 
 describe('SqliteUserRepository', () => {
   let repository: SqliteUserRepository;

@@ -1,6 +1,6 @@
-import type { UserId } from '../domain/UserId.js';
-import type { User } from '../domain/User.js';
-import type { UserRepository } from '../domain/UserRepository.js';
+import type { UserId } from '../../domain/identity/UserId.js';
+import type { User } from '../../domain/identity/User.js';
+import type { UserRepository } from '../../domain/identity/UserRepository.js';
 
 export class InMemoryUserRepository implements UserRepository {
   private readonly users = new Map<string, User>();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { User } from '../../../../../src/shared/identity/domain/User.js';
+import { User } from '../../../../../src/shared/domain/identity/User.js';
 
 describe('User', () => {
   it('builds a user from a valid id and name', () => {

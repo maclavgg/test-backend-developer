@@ -1,4 +1,4 @@
-import type { Command } from '../../../shared/cqrs/types.js';
+import type { Command } from '../../../shared/domain/bus/types.js';
 
 export class SetAttendanceCommand implements Command {
   constructor(

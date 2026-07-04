@@ -9,9 +9,9 @@ import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
 import { Event } from '../../../../src/contexts/events/domain/Event.js';
 import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
 import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
-import { User } from '../../../../src/shared/identity/domain/User.js';
-import { UserId } from '../../../../src/shared/identity/domain/UserId.js';
-import { InMemoryUserRepository } from '../../../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
+import { User } from '../../../../src/shared/domain/identity/User.js';
+import { UserId } from '../../../../src/shared/domain/identity/UserId.js';
+import { InMemoryUserRepository } from '../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
 function buildHandlers() {
   const event = Event.create({

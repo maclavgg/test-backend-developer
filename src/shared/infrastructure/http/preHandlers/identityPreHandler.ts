@@ -1,8 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { UserId } from '../../identity/domain/UserId.js';
-import { MissingUserIdentityError, UnknownUserError } from '../../identity/domain/errors.js';
-import type { UserRepository } from '../../identity/domain/UserRepository.js';
+import { UserId } from '../../../domain/identity/UserId.js';
+import { MissingUserIdentityError, UnknownUserError } from '../../../domain/identity/errors.js';
+import type { UserRepository } from '../../../domain/identity/UserRepository.js';
 
 // Module augmentation: `req.userId` is decorated by this pre-handler so the
 // controller can read an already-validated identity (design §4.3).

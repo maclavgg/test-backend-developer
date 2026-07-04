@@ -6,8 +6,8 @@ import { buildApp, buildAppFromRepositories, type Repositories } from '../../src
 import { Event } from '../../src/contexts/events/domain/Event.js';
 import { InMemoryEventRepository } from '../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
 import { InMemoryAttendanceRepository } from '../../src/contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
-import { User } from '../../src/shared/identity/domain/User.js';
-import { InMemoryUserRepository } from '../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
+import { User } from '../../src/shared/domain/identity/User.js';
+import { InMemoryUserRepository } from '../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
 // Both adapters are wired around the exact same seed dataset (design §5.4/§5.5):
 // sqlite gets it via seedIfEmpty on startup, in-memory is constructed already

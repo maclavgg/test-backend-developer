@@ -1,10 +1,10 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 
-import { createIdentityPreHandler } from '../../../../src/shared/http/preHandlers/identityPreHandler.js';
-import { MissingUserIdentityError, UnknownUserError } from '../../../../src/shared/identity/domain/errors.js';
-import { User } from '../../../../src/shared/identity/domain/User.js';
-import { InMemoryUserRepository } from '../../../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
+import { createIdentityPreHandler } from '../../../../../src/shared/infrastructure/http/preHandlers/identityPreHandler.js';
+import { MissingUserIdentityError, UnknownUserError } from '../../../../../src/shared/domain/identity/errors.js';
+import { User } from '../../../../../src/shared/domain/identity/User.js';
+import { InMemoryUserRepository } from '../../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
 function fakeRequest(headers: Record<string, string | undefined>): FastifyRequest {
   return { headers } as unknown as FastifyRequest;

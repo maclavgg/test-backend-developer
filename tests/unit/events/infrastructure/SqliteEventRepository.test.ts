@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
 import { SqliteEventRepository } from '../../../../src/contexts/events/infrastructure/SqliteEventRepository.js';
-import { createConnection } from '../../../../src/shared/persistence/sqlite/connection.js';
+import { createConnection } from '../../../../src/shared/infrastructure/persistence/sqlite/connection.js';
 
 describe('SqliteEventRepository', () => {
   let repository: SqliteEventRepository;

@@ -1,4 +1,4 @@
-import { DomainError } from '../../domain/DomainError.js';
+import { DomainError } from '../DomainError.js';
 
 export class MissingUserIdentityError extends DomainError {
   readonly code = 'MISSING_USER_IDENTITY';

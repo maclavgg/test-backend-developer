@@ -1,13 +1,13 @@
-import type { CommandHandler } from '../../../shared/cqrs/types.js';
-import { UnknownUserError } from '../../../shared/identity/domain/errors.js';
-import type { UserRepository } from '../../../shared/identity/domain/UserRepository.js';
+import type { CommandHandler } from '../../../shared/domain/bus/types.js';
+import { UnknownUserError } from '../../../shared/domain/identity/errors.js';
+import type { UserRepository } from '../../../shared/domain/identity/UserRepository.js';
 import { EventId } from '../../events/domain/EventId.js';
 import type { EventRepository } from '../../events/domain/EventRepository.js';
 import { EventNotFoundError } from '../../events/domain/errors.js';
 import { Attendance } from '../domain/Attendance.js';
 import { AttendanceStatus } from '../domain/AttendanceStatus.js';
 import type { AttendanceRepository } from '../domain/AttendanceRepository.js';
-import { UserId } from '../../../shared/identity/domain/UserId.js';
+import { UserId } from '../../../shared/domain/identity/UserId.js';
 import type { SetAttendanceCommand } from './SetAttendanceCommand.js';
 
 export interface SetAttendanceResult {

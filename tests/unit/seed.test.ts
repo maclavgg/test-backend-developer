@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { runSeed, seedEvents, seedIfEmpty, seedUsers } from '../../db/seed.js';
-import { createConnection } from '../../src/shared/persistence/sqlite/connection.js';
+import { createConnection } from '../../src/shared/infrastructure/persistence/sqlite/connection.js';
 
 describe('seed', () => {
   it('seeds an empty database automatically on startup', () => {

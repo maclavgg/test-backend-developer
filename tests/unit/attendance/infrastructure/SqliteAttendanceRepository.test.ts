@@ -4,8 +4,8 @@ import { Attendance } from '../../../../src/contexts/attendance/domain/Attendanc
 import { AttendanceStatus } from '../../../../src/contexts/attendance/domain/AttendanceStatus.js';
 import { SqliteAttendanceRepository } from '../../../../src/contexts/attendance/infrastructure/SqliteAttendanceRepository.js';
 import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
-import { createConnection } from '../../../../src/shared/persistence/sqlite/connection.js';
-import { UserId } from '../../../../src/shared/identity/domain/UserId.js';
+import { createConnection } from '../../../../src/shared/infrastructure/persistence/sqlite/connection.js';
+import { UserId } from '../../../../src/shared/domain/identity/UserId.js';
 
 describe('SqliteAttendanceRepository', () => {
   let repository: SqliteAttendanceRepository;

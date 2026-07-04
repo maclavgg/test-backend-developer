@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 
-import type { Dispatcher } from '../../../../shared/cqrs/Dispatcher.js';
+import type { Dispatcher } from '../../../../shared/domain/bus/types.js';
 import { GetEventDetailQuery } from '../../application/GetEventDetailQuery.js';
 import { ListEventsQuery } from '../../application/ListEventsQuery.js';
 import { eventDetailResponseSchema, eventParamsSchema, eventSummaryResponseSchema } from './schemas.js';

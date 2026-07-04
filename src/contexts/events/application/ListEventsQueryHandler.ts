@@ -1,4 +1,4 @@
-import type { QueryHandler } from '../../../shared/cqrs/types.js';
+import type { QueryHandler } from '../../../shared/domain/bus/types.js';
 import type { EventRepository } from '../domain/EventRepository.js';
 import type { ListEventsQuery } from './ListEventsQuery.js';
 

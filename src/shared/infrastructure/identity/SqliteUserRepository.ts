@@ -1,8 +1,8 @@
 import type Database from 'better-sqlite3';
 
-import { User } from '../domain/User.js';
-import type { UserId } from '../domain/UserId.js';
-import type { UserRepository } from '../domain/UserRepository.js';
+import { User } from '../../domain/identity/User.js';
+import type { UserId } from '../../domain/identity/UserId.js';
+import type { UserRepository } from '../../domain/identity/UserRepository.js';
 
 interface UserRow {
   id: string;

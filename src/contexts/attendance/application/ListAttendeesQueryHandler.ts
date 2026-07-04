@@ -1,5 +1,5 @@
-import type { QueryHandler } from '../../../shared/cqrs/types.js';
-import type { UserRepository } from '../../../shared/identity/domain/UserRepository.js';
+import type { QueryHandler } from '../../../shared/domain/bus/types.js';
+import type { UserRepository } from '../../../shared/domain/identity/UserRepository.js';
 import { EventId } from '../../events/domain/EventId.js';
 import type { EventRepository } from '../../events/domain/EventRepository.js';
 import { EventNotFoundError } from '../../events/domain/errors.js';

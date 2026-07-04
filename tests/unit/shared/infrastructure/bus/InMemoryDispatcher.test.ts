@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { Dispatcher } from '../../../../src/shared/cqrs/Dispatcher.js';
-import type { Command, CommandHandler, Query, QueryHandler } from '../../../../src/shared/cqrs/types.js';
+import { InMemoryDispatcher } from '../../../../../src/shared/infrastructure/bus/InMemoryDispatcher.js';
+import type { Command, CommandHandler, Query, QueryHandler } from '../../../../../src/shared/domain/bus/types.js';
 
 class GreetCommand implements Command {
   constructor(public readonly name: string) {}
@@ -23,9 +23,9 @@ class FarewellQueryHandler implements QueryHandler<FarewellQuery, string> {
   }
 }
 
-describe('Dispatcher', () => {
+describe('InMemoryDispatcher', () => {
   it('dispatches to the handler registered for the message class', async () => {
-    const dispatcher = new Dispatcher();
+    const dispatcher = new InMemoryDispatcher();
     dispatcher.register(GreetCommand, new GreetCommandHandler());
 
     const result = await dispatcher.dispatch<string>(new GreetCommand('world'));
@@ -34,7 +34,7 @@ describe('Dispatcher', () => {
   });
 
   it('throws when no handler is registered for the message class', async () => {
-    const dispatcher = new Dispatcher();
+    const dispatcher = new InMemoryDispatcher();
 
     const act = () => dispatcher.dispatch(new GreetCommand('world'));
 
@@ -42,7 +42,7 @@ describe('Dispatcher', () => {
   });
 
   it('routes distinct message classes to their own distinct handlers', async () => {
-    const dispatcher = new Dispatcher();
+    const dispatcher = new InMemoryDispatcher();
     dispatcher.register(GreetCommand, new GreetCommandHandler());
     dispatcher.register(FarewellQuery, new FarewellQueryHandler());
 

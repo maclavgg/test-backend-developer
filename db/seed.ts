@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 
-import { createConnection } from '../src/shared/persistence/sqlite/connection.js';
+import { createConnection } from '../src/shared/infrastructure/persistence/sqlite/connection.js';
 
 export interface SeedEvent {
   id: string;

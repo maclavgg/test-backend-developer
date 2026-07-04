@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MissingUserIdentityError, UnknownUserError } from '../../../../../src/shared/identity/domain/errors.js';
+import { MissingUserIdentityError, UnknownUserError } from '../../../../../src/shared/domain/identity/errors.js';
 
 describe('MissingUserIdentityError', () => {
   it('carries the MISSING_USER_IDENTITY code', () => {

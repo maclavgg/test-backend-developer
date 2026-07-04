@@ -1,3 +1,3 @@
-import type { Query } from '../../../shared/cqrs/types.js';
+import type { Query } from '../../../shared/domain/bus/types.js';
 
 export class ListEventsQuery implements Query {}

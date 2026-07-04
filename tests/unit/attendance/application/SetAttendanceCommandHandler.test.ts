@@ -7,9 +7,9 @@ import { InMemoryAttendanceRepository } from '../../../../src/contexts/attendanc
 import { Event } from '../../../../src/contexts/events/domain/Event.js';
 import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
 import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
-import { UnknownUserError } from '../../../../src/shared/identity/domain/errors.js';
-import { User } from '../../../../src/shared/identity/domain/User.js';
-import { InMemoryUserRepository } from '../../../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
+import { UnknownUserError } from '../../../../src/shared/domain/identity/errors.js';
+import { User } from '../../../../src/shared/domain/identity/User.js';
+import { InMemoryUserRepository } from '../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
 function buildHandler() {
   const event = Event.create({

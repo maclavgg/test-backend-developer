@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
-import type { Dispatcher } from '../../../../shared/cqrs/Dispatcher.js';
-import type { IdentityPreHandler } from '../../../../shared/http/preHandlers/identityPreHandler.js';
+import type { Dispatcher } from '../../../../shared/domain/bus/types.js';
+import type { IdentityPreHandler } from '../../../../shared/infrastructure/http/preHandlers/identityPreHandler.js';
 import { CancelAttendanceCommand } from '../../application/CancelAttendanceCommand.js';
 import { ListAttendeesQuery } from '../../application/ListAttendeesQuery.js';
 import { SetAttendanceCommand } from '../../application/SetAttendanceCommand.js';

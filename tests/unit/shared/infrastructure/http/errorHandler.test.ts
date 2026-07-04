@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { InvalidAttendanceStatusError } from '../../../../src/contexts/attendance/domain/errors.js';
-import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
-import { mapErrorToProblem } from '../../../../src/shared/http/errorHandler.js';
-import { MissingUserIdentityError, UnknownUserError } from '../../../../src/shared/identity/domain/errors.js';
+import { InvalidAttendanceStatusError } from '../../../../../src/contexts/attendance/domain/errors.js';
+import { EventNotFoundError } from '../../../../../src/contexts/events/domain/errors.js';
+import { mapErrorToProblem } from '../../../../../src/shared/infrastructure/http/errorHandler.js';
+import { MissingUserIdentityError, UnknownUserError } from '../../../../../src/shared/domain/identity/errors.js';
 
 describe('mapErrorToProblem', () => {
   it('maps a domain error to a problem+json body', () => {

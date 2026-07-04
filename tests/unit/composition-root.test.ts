@@ -5,8 +5,8 @@ import { InMemoryAttendanceRepository } from '../../src/contexts/attendance/infr
 import { SqliteAttendanceRepository } from '../../src/contexts/attendance/infrastructure/SqliteAttendanceRepository.js';
 import { InMemoryEventRepository } from '../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
 import { SqliteEventRepository } from '../../src/contexts/events/infrastructure/SqliteEventRepository.js';
-import { InMemoryUserRepository } from '../../src/shared/identity/infrastructure/InMemoryUserRepository.js';
-import { SqliteUserRepository } from '../../src/shared/identity/infrastructure/SqliteUserRepository.js';
+import { InMemoryUserRepository } from '../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
+import { SqliteUserRepository } from '../../src/shared/infrastructure/identity/SqliteUserRepository.js';
 
 describe('buildRepositories', () => {
   it('builds in-memory repositories for the test environment', () => {

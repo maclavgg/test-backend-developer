@@ -19,13 +19,14 @@ import type { EventRepository } from './contexts/events/domain/EventRepository.j
 import { registerEventRoutes } from './contexts/events/infrastructure/http/routes.js';
 import { InMemoryEventRepository } from './contexts/events/infrastructure/InMemoryEventRepository.js';
 import { SqliteEventRepository } from './contexts/events/infrastructure/SqliteEventRepository.js';
-import { Dispatcher } from './shared/cqrs/Dispatcher.js';
-import { registerErrorHandler } from './shared/http/errorHandler.js';
-import { createIdentityPreHandler } from './shared/http/preHandlers/identityPreHandler.js';
-import type { UserRepository } from './shared/identity/domain/UserRepository.js';
-import { InMemoryUserRepository } from './shared/identity/infrastructure/InMemoryUserRepository.js';
-import { SqliteUserRepository } from './shared/identity/infrastructure/SqliteUserRepository.js';
-import { createConnection } from './shared/persistence/sqlite/connection.js';
+import type { Dispatcher } from './shared/domain/bus/types.js';
+import type { UserRepository } from './shared/domain/identity/UserRepository.js';
+import { InMemoryDispatcher } from './shared/infrastructure/bus/InMemoryDispatcher.js';
+import { registerErrorHandler } from './shared/infrastructure/http/errorHandler.js';
+import { createIdentityPreHandler } from './shared/infrastructure/http/preHandlers/identityPreHandler.js';
+import { InMemoryUserRepository } from './shared/infrastructure/identity/InMemoryUserRepository.js';
+import { SqliteUserRepository } from './shared/infrastructure/identity/SqliteUserRepository.js';
+import { createConnection } from './shared/infrastructure/persistence/sqlite/connection.js';
 
 export interface Config {
   nodeEnv: 'test' | 'development' | 'production';
@@ -61,7 +62,7 @@ export function buildRepositories(config: Config): Repositories {
 }
 
 function buildDispatcher(repositories: Repositories): Dispatcher {
-  const dispatcher = new Dispatcher();
+  const dispatcher = new InMemoryDispatcher();
 
   dispatcher.register(ListEventsQuery, new ListEventsQueryHandler(repositories.events));
   dispatcher.register(GetEventDetailQuery, new GetEventDetailQueryHandler(repositories.events));
