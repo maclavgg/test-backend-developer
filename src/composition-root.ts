@@ -83,9 +83,17 @@ function buildDispatcher(repositories: Repositories): Dispatcher {
 
 // Manual wiring, no DI container (design §6, ADR 0001): this function IS the
 // visible dependency graph. Order: repositories -> handlers -> dispatcher ->
-// pre-handler -> Fastify app (routes + schemas + error handler).
+// pre-handler -> Fastify app (routes + schemas + error handler). Split into
+// buildRepositories + buildAppFromRepositories so integration tests can wire
+// the same app graph around hand-picked repositories (e.g. pre-seeded
+// in-memory adapters for the cross-adapter determinism check in 5.5),
+// without duplicating this wiring.
 export function buildApp(config: Config): FastifyInstance {
   const repositories = buildRepositories(config);
+  return buildAppFromRepositories(repositories);
+}
+
+export function buildAppFromRepositories(repositories: Repositories): FastifyInstance {
   const dispatcher = buildDispatcher(repositories);
   const identityPreHandler = createIdentityPreHandler(repositories.users);
 
