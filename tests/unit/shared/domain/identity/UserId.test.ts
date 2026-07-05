@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { MissingUserIdentityError } from '../../../../../src/shared/domain/identity/errors.js';
 import { UserId } from '../../../../../src/shared/domain/identity/UserId.js';
 
 describe('UserId', () => {
@@ -15,10 +16,10 @@ describe('UserId', () => {
     expect(userId.toString()).toBe('u1');
   });
 
-  it('rejects an empty id', () => {
+  it('rejects a whitespace-only id as a missing identity', () => {
     const act = () => UserId.create('   ');
 
-    expect(act).toThrow('User id must not be empty');
+    expect(act).toThrow(MissingUserIdentityError);
   });
 
   it('considers two ids with the same value equal', () => {

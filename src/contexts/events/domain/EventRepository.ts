@@ -1,5 +1,5 @@
 import type { Event } from './Event.js';
-import type { EventId } from './EventId.js';
+import type { EventId } from '../../../shared/domain/events/EventId.js';
 
 export interface EventRepository {
   findAll(): Promise<Event[]>;

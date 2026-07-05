@@ -1,8 +1,8 @@
 import type { QueryHandler } from '../../../shared/domain/bus/types.js';
-import { EventId } from '../domain/EventId.js';
+import { EventId } from '../../../shared/domain/events/EventId.js';
 import type { EventRepository } from '../domain/EventRepository.js';
 import type { EventPrimitives } from '../domain/Event.js';
-import { EventNotFoundError } from '../domain/errors.js';
+import { EventNotFoundError } from '../../../shared/domain/events/errors.js';
 import type { GetEventDetailQuery } from './GetEventDetailQuery.js';
 
 export type EventDetailDTO = EventPrimitives;

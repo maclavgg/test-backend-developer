@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 
 import { seedIfEmpty } from '../db/seed.js';
 import { CancelAttendanceCommand } from './contexts/attendance/application/CancelAttendanceCommand.js';
@@ -8,6 +8,7 @@ import { ListAttendeesQueryHandler } from './contexts/attendance/application/Lis
 import { SetAttendanceCommand } from './contexts/attendance/application/SetAttendanceCommand.js';
 import { SetAttendanceCommandHandler } from './contexts/attendance/application/SetAttendanceCommandHandler.js';
 import type { AttendanceRepository } from './contexts/attendance/domain/AttendanceRepository.js';
+import type { EventExistenceChecker } from './contexts/attendance/domain/EventExistenceChecker.js';
 import { registerAttendanceRoutes } from './contexts/attendance/infrastructure/http/routes.js';
 import { InMemoryAttendanceRepository } from './contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
 import { SqliteAttendanceRepository } from './contexts/attendance/infrastructure/SqliteAttendanceRepository.js';
@@ -31,6 +32,25 @@ import { createConnection } from './shared/infrastructure/persistence/sqlite/con
 export interface Config {
   nodeEnv: 'test' | 'development' | 'production';
   dbPath: string;
+  // Logger wiring (issue #1): defaults to a real pino logger for dev/prod so
+  // `request.log.error` in the error handler actually logs somewhere, and to
+  // disabled for 'test' to keep test output clean. Either can be overridden
+  // explicitly, and `loggerInstance` lets a test inject a spy/fake logger to
+  // assert on what got logged.
+  logger?: FastifyServerOptions['logger'];
+  loggerInstance?: FastifyBaseLogger;
+}
+
+type LoggerOptions = Pick<FastifyServerOptions, 'logger' | 'loggerInstance'>;
+
+function resolveLoggerOptions(config: Config): LoggerOptions {
+  if (config.loggerInstance !== undefined) {
+    return { loggerInstance: config.loggerInstance };
+  }
+  if (config.logger !== undefined) {
+    return { logger: config.logger };
+  }
+  return { logger: config.nodeEnv !== 'test' };
 }
 
 export interface Repositories {
@@ -64,19 +84,27 @@ export function buildRepositories(config: Config): Repositories {
 function buildDispatcher(repositories: Repositories): Dispatcher {
   const dispatcher = new InMemoryDispatcher();
 
+  // The only place allowed to know both contexts (design §6): a tiny inline
+  // adapter satisfying attendance's EventExistenceChecker port by delegating
+  // to the events context's own repository, so attendance never imports
+  // events' EventRepository directly.
+  const eventExistenceChecker: EventExistenceChecker = {
+    exists: (id) => repositories.events.exists(id),
+  };
+
   dispatcher.register(ListEventsQuery, new ListEventsQueryHandler(repositories.events));
   dispatcher.register(GetEventDetailQuery, new GetEventDetailQueryHandler(repositories.events));
   dispatcher.register(
     SetAttendanceCommand,
-    new SetAttendanceCommandHandler(repositories.events, repositories.attendance, repositories.users),
+    new SetAttendanceCommandHandler(eventExistenceChecker, repositories.attendance, repositories.users),
   );
   dispatcher.register(
     CancelAttendanceCommand,
-    new CancelAttendanceCommandHandler(repositories.events, repositories.attendance),
+    new CancelAttendanceCommandHandler(eventExistenceChecker, repositories.attendance),
   );
   dispatcher.register(
     ListAttendeesQuery,
-    new ListAttendeesQueryHandler(repositories.events, repositories.attendance, repositories.users),
+    new ListAttendeesQueryHandler(eventExistenceChecker, repositories.attendance, repositories.users),
   );
 
   return dispatcher;
@@ -91,14 +119,17 @@ function buildDispatcher(repositories: Repositories): Dispatcher {
 // without duplicating this wiring.
 export function buildApp(config: Config): FastifyInstance {
   const repositories = buildRepositories(config);
-  return buildAppFromRepositories(repositories);
+  return buildAppFromRepositories(repositories, resolveLoggerOptions(config));
 }
 
-export function buildAppFromRepositories(repositories: Repositories): FastifyInstance {
+export function buildAppFromRepositories(
+  repositories: Repositories,
+  loggerOptions: LoggerOptions = { logger: false },
+): FastifyInstance {
   const dispatcher = buildDispatcher(repositories);
   const identityPreHandler = createIdentityPreHandler(repositories.users);
 
-  const app = Fastify();
+  const app = Fastify(loggerOptions);
   registerErrorHandler(app);
   registerEventRoutes(app, dispatcher);
   registerAttendanceRoutes(app, dispatcher, identityPreHandler);

@@ -14,8 +14,8 @@ declare module 'fastify' {
 
 export type IdentityPreHandler = (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
 
-// Lanza los errores de dominio; el error handler central (4.1) los convierte
-// a problem+json — este hook no formatea respuestas por sí mismo.
+// Throws domain errors; the central error handler (4.1) converts them to
+// problem+json — this hook does not format responses itself.
 export function createIdentityPreHandler(userRepository: UserRepository): IdentityPreHandler {
   return async function identityPreHandler(request: FastifyRequest): Promise<void> {
     const header = request.headers['x-user-id'];

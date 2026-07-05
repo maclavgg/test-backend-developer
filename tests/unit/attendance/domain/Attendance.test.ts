@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Attendance } from '../../../../src/contexts/attendance/domain/Attendance.js';
 import { AttendanceStatus } from '../../../../src/contexts/attendance/domain/AttendanceStatus.js';
-import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
+import { EventId } from '../../../../src/shared/domain/events/EventId.js';
 import { UserId } from '../../../../src/shared/domain/identity/UserId.js';
 
 describe('Attendance', () => {

@@ -1,14 +1,17 @@
-// No dedicated DomainError exists for this invariant (design §1.3 lists
-// only status/identity errors): an empty user id is a purely defensive
-// guard, never expected to surface through HTTP since the identity
-// pre-handler already validates X-User-Id before it reaches the domain.
+import { MissingUserIdentityError } from './errors.js';
+
+// A whitespace-only id is treated as equivalent to a missing identity: there
+// is no dedicated "invalid user id" DomainError (design §1.3 lists only
+// status/identity errors), and an empty id can never denote a real,
+// distinguishable user, so reusing MISSING_USER_IDENTITY keeps the HTTP
+// contract (400) consistent instead of leaking a bare Error as a 500.
 export class UserId {
   private constructor(private readonly value: string) {}
 
   static create(raw: string): UserId {
     const trimmed = raw.trim();
     if (trimmed.length === 0) {
-      throw new Error('User id must not be empty');
+      throw new MissingUserIdentityError();
     }
     return new UserId(trimmed);
   }

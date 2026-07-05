@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 
 import { Event } from '../domain/Event.js';
-import type { EventId } from '../domain/EventId.js';
+import type { EventId } from '../../../shared/domain/events/EventId.js';
 import type { EventRepository } from '../domain/EventRepository.js';
 
 interface EventRow {

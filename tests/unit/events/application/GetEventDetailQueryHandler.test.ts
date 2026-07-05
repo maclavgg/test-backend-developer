@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { GetEventDetailQueryHandler } from '../../../../src/contexts/events/application/GetEventDetailQueryHandler.js';
 import { GetEventDetailQuery } from '../../../../src/contexts/events/application/GetEventDetailQuery.js';
-import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
+import { EventNotFoundError } from '../../../../src/shared/domain/events/errors.js';
 import { Event } from '../../../../src/contexts/events/domain/Event.js';
 import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
 

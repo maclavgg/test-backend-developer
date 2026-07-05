@@ -1,4 +1,4 @@
-import { InvalidEventDataError } from './errors.js';
+import { InvalidEventDataError } from '../../../shared/domain/events/errors.js';
 
 export class Location {
   private constructor(private readonly value: string) {}

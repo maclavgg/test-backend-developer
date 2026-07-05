@@ -18,4 +18,15 @@ export class InMemoryUserRepository implements UserRepository {
   async findById(id: UserId): Promise<User | null> {
     return this.users.get(id.toString()) ?? null;
   }
+
+  async findByIds(ids: UserId[]): Promise<User[]> {
+    const found: User[] = [];
+    for (const id of ids) {
+      const user = this.users.get(id.toString());
+      if (user) {
+        found.push(user);
+      }
+    }
+    return found;
+  }
 }

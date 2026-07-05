@@ -1,4 +1,4 @@
-import type { EventId } from '../../events/domain/EventId.js';
+import type { EventId } from '../../../shared/domain/events/EventId.js';
 import type { Attendance } from '../domain/Attendance.js';
 import type { AttendanceRepository, UpsertResult } from '../domain/AttendanceRepository.js';
 import type { UserId } from '../../../shared/domain/identity/UserId.js';

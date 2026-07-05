@@ -7,7 +7,7 @@ import { buildApp } from '../../src/composition-root.js';
 // (design §5.2/§7): dbPath=':memory:' with a non-'test' nodeEnv forces sqlite
 // without touching disk.
 function buildTestApp(): FastifyInstance {
-  return buildApp({ nodeEnv: 'production', dbPath: ':memory:' });
+  return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
 
 describe('PUT /events/:eventId/attendance', () => {

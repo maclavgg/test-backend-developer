@@ -1,37 +1,42 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ListAttendeesQuery } from '../../../../src/contexts/attendance/application/ListAttendeesQuery.js';
 import { ListAttendeesQueryHandler } from '../../../../src/contexts/attendance/application/ListAttendeesQueryHandler.js';
 import { SetAttendanceCommand } from '../../../../src/contexts/attendance/application/SetAttendanceCommand.js';
 import { SetAttendanceCommandHandler } from '../../../../src/contexts/attendance/application/SetAttendanceCommandHandler.js';
+import { Attendance } from '../../../../src/contexts/attendance/domain/Attendance.js';
+import { AttendanceStatus } from '../../../../src/contexts/attendance/domain/AttendanceStatus.js';
+import type { EventExistenceChecker } from '../../../../src/contexts/attendance/domain/EventExistenceChecker.js';
 import { InMemoryAttendanceRepository } from '../../../../src/contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
-import { Event } from '../../../../src/contexts/events/domain/Event.js';
-import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
-import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
+import { EventId } from '../../../../src/shared/domain/events/EventId.js';
+import { EventNotFoundError } from '../../../../src/shared/domain/events/errors.js';
 import { User } from '../../../../src/shared/domain/identity/User.js';
+import { UserId } from '../../../../src/shared/domain/identity/UserId.js';
 import { InMemoryUserRepository } from '../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
-function buildHandlers() {
-  const event = Event.create({
-    id: 'evt-1',
-    title: 'Tech conference',
-    description: '',
-    date: '2026-08-01T10:00:00.000Z',
-    location: 'Main hall',
-  });
-  const eventRepository = new InMemoryEventRepository([event]);
-  const attendanceRepository = new InMemoryAttendanceRepository();
-  const userRepository = new InMemoryUserRepository([
-    User.create({ id: 'u1', name: 'Ada Lovelace' }),
-    User.create({ id: 'u2', name: 'Grace Hopper' }),
-  ]);
-  const setHandler = new SetAttendanceCommandHandler(eventRepository, attendanceRepository, userRepository);
-  const listHandler = new ListAttendeesQueryHandler(eventRepository, attendanceRepository, userRepository);
+// Fake for the attendance-owned port: proves the handler only depends on
+// EventExistenceChecker, never on the events context's EventRepository.
+function fakeEventExistenceChecker(knownEventIds: string[]): EventExistenceChecker {
+  return {
+    exists: async (id) => knownEventIds.includes(id.toString()),
+  };
+}
 
-  return { setHandler, listHandler };
+function buildHandlers(users: User[] = [User.create({ id: 'u1', name: 'Ada Lovelace' }), User.create({ id: 'u2', name: 'Grace Hopper' })]) {
+  const eventExistenceChecker = fakeEventExistenceChecker(['evt-1']);
+  const attendanceRepository = new InMemoryAttendanceRepository();
+  const userRepository = new InMemoryUserRepository(users);
+  const setHandler = new SetAttendanceCommandHandler(eventExistenceChecker, attendanceRepository, userRepository);
+  const listHandler = new ListAttendeesQueryHandler(eventExistenceChecker, attendanceRepository, userRepository);
+
+  return { eventExistenceChecker, setHandler, listHandler, attendanceRepository, userRepository };
 }
 
 describe('ListAttendeesQueryHandler', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('lists only confirmed users', async () => {
     const { setHandler, listHandler } = buildHandlers();
     await setHandler.execute(new SetAttendanceCommand('u1', 'evt-1', 'confirmed'));
@@ -56,5 +61,25 @@ describe('ListAttendeesQueryHandler', () => {
     const act = () => listHandler.execute(new ListAttendeesQuery('evt-unknown'));
 
     await expect(act()).rejects.toThrow(EventNotFoundError);
+  });
+
+  it('excludes a confirmed attendee whose user record is missing and logs a warning', async () => {
+    // Only u1 is seeded as a known user; "ghost" has a confirmed attendance
+    // row but no matching user record (e.g. deleted from the identity store
+    // after confirming), so it must be excluded rather than shown with an
+    // empty name.
+    const { attendanceRepository, listHandler } = buildHandlers([User.create({ id: 'u1', name: 'Ada Lovelace' })]);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await attendanceRepository.upsert(
+      Attendance.of(UserId.create('u1'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')),
+    );
+    await attendanceRepository.upsert(
+      Attendance.of(UserId.create('ghost'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')),
+    );
+
+    const result = await listHandler.execute(new ListAttendeesQuery('evt-1'));
+
+    expect(result).toEqual([{ userId: 'u1', name: 'Ada Lovelace' }]);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ghost'));
   });
 });

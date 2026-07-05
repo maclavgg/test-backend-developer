@@ -1,5 +1,5 @@
 import type { Event } from '../domain/Event.js';
-import type { EventId } from '../domain/EventId.js';
+import type { EventId } from '../../../shared/domain/events/EventId.js';
 import type { EventRepository } from '../domain/EventRepository.js';
 
 export class InMemoryEventRepository implements EventRepository {

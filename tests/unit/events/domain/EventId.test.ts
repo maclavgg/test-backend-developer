@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
+import { EventId } from '../../../../src/shared/domain/events/EventId.js';
 
 describe('EventId', () => {
   it('creates an id from a non-empty string', () => {

@@ -13,7 +13,7 @@ import { InMemoryUserRepository } from '../../src/shared/infrastructure/identity
 // sqlite gets it via seedIfEmpty on startup, in-memory is constructed already
 // seeded here. This is the only way to compare them fairly.
 function buildSqliteApp(): FastifyInstance {
-  return buildApp({ nodeEnv: 'production', dbPath: ':memory:' });
+  return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
 
 function buildInMemoryApp(): FastifyInstance {

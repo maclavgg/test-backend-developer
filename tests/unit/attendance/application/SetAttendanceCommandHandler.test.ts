@@ -2,27 +2,27 @@ import { describe, expect, it } from 'vitest';
 
 import { SetAttendanceCommand } from '../../../../src/contexts/attendance/application/SetAttendanceCommand.js';
 import { SetAttendanceCommandHandler } from '../../../../src/contexts/attendance/application/SetAttendanceCommandHandler.js';
+import type { EventExistenceChecker } from '../../../../src/contexts/attendance/domain/EventExistenceChecker.js';
 import { InvalidAttendanceStatusError } from '../../../../src/contexts/attendance/domain/errors.js';
 import { InMemoryAttendanceRepository } from '../../../../src/contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
-import { Event } from '../../../../src/contexts/events/domain/Event.js';
-import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
-import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
+import { EventNotFoundError } from '../../../../src/shared/domain/events/errors.js';
 import { UnknownUserError } from '../../../../src/shared/domain/identity/errors.js';
 import { User } from '../../../../src/shared/domain/identity/User.js';
 import { InMemoryUserRepository } from '../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
+// Fake for the attendance-owned port: proves the handler only depends on
+// EventExistenceChecker, never on the events context's EventRepository.
+function fakeEventExistenceChecker(knownEventIds: string[]): EventExistenceChecker {
+  return {
+    exists: async (id) => knownEventIds.includes(id.toString()),
+  };
+}
+
 function buildHandler() {
-  const event = Event.create({
-    id: 'evt-1',
-    title: 'Tech conference',
-    description: '',
-    date: '2026-08-01T10:00:00.000Z',
-    location: 'Main hall',
-  });
-  const eventRepository = new InMemoryEventRepository([event]);
+  const eventExistenceChecker = fakeEventExistenceChecker(['evt-1']);
   const attendanceRepository = new InMemoryAttendanceRepository();
   const userRepository = new InMemoryUserRepository([User.create({ id: 'u1', name: 'Ada Lovelace' })]);
-  const handler = new SetAttendanceCommandHandler(eventRepository, attendanceRepository, userRepository);
+  const handler = new SetAttendanceCommandHandler(eventExistenceChecker, attendanceRepository, userRepository);
 
   return { handler, attendanceRepository };
 }

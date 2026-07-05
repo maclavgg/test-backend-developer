@@ -1,6 +1,6 @@
 import { EventDate } from './EventDate.js';
 import { EventDescription } from './EventDescription.js';
-import { EventId } from './EventId.js';
+import { EventId } from '../../../shared/domain/events/EventId.js';
 import { EventTitle } from './EventTitle.js';
 import { Location } from './Location.js';
 

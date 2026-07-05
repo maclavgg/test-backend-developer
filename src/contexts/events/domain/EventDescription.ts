@@ -1,4 +1,4 @@
-import { InvalidEventDataError } from './errors.js';
+import { InvalidEventDataError } from '../../../shared/domain/events/errors.js';
 
 // Deliberately laxer than EventTitle/Location: free text, allowed to be empty.
 export class EventDescription {

@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 
-import { EventId } from '../../events/domain/EventId.js';
+import { EventId } from '../../../shared/domain/events/EventId.js';
 import { UserId } from '../../../shared/domain/identity/UserId.js';
 import { Attendance } from '../domain/Attendance.js';
 import { AttendanceStatus } from '../domain/AttendanceStatus.js';

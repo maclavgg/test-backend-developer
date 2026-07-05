@@ -1,9 +1,9 @@
 import type { CommandHandler } from '../../../shared/domain/bus/types.js';
 import { UnknownUserError } from '../../../shared/domain/identity/errors.js';
 import type { UserRepository } from '../../../shared/domain/identity/UserRepository.js';
-import { EventId } from '../../events/domain/EventId.js';
-import type { EventRepository } from '../../events/domain/EventRepository.js';
-import { EventNotFoundError } from '../../events/domain/errors.js';
+import { EventId } from '../../../shared/domain/events/EventId.js';
+import { EventNotFoundError } from '../../../shared/domain/events/errors.js';
+import type { EventExistenceChecker } from '../domain/EventExistenceChecker.js';
 import { Attendance } from '../domain/Attendance.js';
 import { AttendanceStatus } from '../domain/AttendanceStatus.js';
 import type { AttendanceRepository } from '../domain/AttendanceRepository.js';
@@ -17,7 +17,7 @@ export interface SetAttendanceResult {
 
 export class SetAttendanceCommandHandler implements CommandHandler<SetAttendanceCommand, SetAttendanceResult> {
   constructor(
-    private readonly eventRepository: EventRepository,
+    private readonly eventExistenceChecker: EventExistenceChecker,
     private readonly attendanceRepository: AttendanceRepository,
     private readonly userRepository: UserRepository,
   ) {}
@@ -27,7 +27,7 @@ export class SetAttendanceCommandHandler implements CommandHandler<SetAttendance
   // to stay usable/testable on its own, outside of HTTP.
   async execute(command: SetAttendanceCommand): Promise<SetAttendanceResult> {
     const eventId = EventId.create(command.eventId);
-    const eventExists = await this.eventRepository.exists(eventId);
+    const eventExists = await this.eventExistenceChecker.exists(eventId);
     if (!eventExists) {
       throw new EventNotFoundError(command.eventId);
     }

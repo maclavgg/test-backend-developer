@@ -4,28 +4,28 @@ import { CancelAttendanceCommand } from '../../../../src/contexts/attendance/app
 import { CancelAttendanceCommandHandler } from '../../../../src/contexts/attendance/application/CancelAttendanceCommandHandler.js';
 import { SetAttendanceCommand } from '../../../../src/contexts/attendance/application/SetAttendanceCommand.js';
 import { SetAttendanceCommandHandler } from '../../../../src/contexts/attendance/application/SetAttendanceCommandHandler.js';
+import type { EventExistenceChecker } from '../../../../src/contexts/attendance/domain/EventExistenceChecker.js';
 import { InMemoryAttendanceRepository } from '../../../../src/contexts/attendance/infrastructure/InMemoryAttendanceRepository.js';
-import { EventId } from '../../../../src/contexts/events/domain/EventId.js';
-import { Event } from '../../../../src/contexts/events/domain/Event.js';
-import { EventNotFoundError } from '../../../../src/contexts/events/domain/errors.js';
-import { InMemoryEventRepository } from '../../../../src/contexts/events/infrastructure/InMemoryEventRepository.js';
+import { EventId } from '../../../../src/shared/domain/events/EventId.js';
+import { EventNotFoundError } from '../../../../src/shared/domain/events/errors.js';
 import { User } from '../../../../src/shared/domain/identity/User.js';
 import { UserId } from '../../../../src/shared/domain/identity/UserId.js';
 import { InMemoryUserRepository } from '../../../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
+// Fake for the attendance-owned port: proves the handler only depends on
+// EventExistenceChecker, never on the events context's EventRepository.
+function fakeEventExistenceChecker(knownEventIds: string[]): EventExistenceChecker {
+  return {
+    exists: async (id) => knownEventIds.includes(id.toString()),
+  };
+}
+
 function buildHandlers() {
-  const event = Event.create({
-    id: 'evt-1',
-    title: 'Tech conference',
-    description: '',
-    date: '2026-08-01T10:00:00.000Z',
-    location: 'Main hall',
-  });
-  const eventRepository = new InMemoryEventRepository([event]);
+  const eventExistenceChecker = fakeEventExistenceChecker(['evt-1']);
   const attendanceRepository = new InMemoryAttendanceRepository();
   const userRepository = new InMemoryUserRepository([User.create({ id: 'u1', name: 'Ada Lovelace' })]);
-  const setHandler = new SetAttendanceCommandHandler(eventRepository, attendanceRepository, userRepository);
-  const cancelHandler = new CancelAttendanceCommandHandler(eventRepository, attendanceRepository);
+  const setHandler = new SetAttendanceCommandHandler(eventExistenceChecker, attendanceRepository, userRepository);
+  const cancelHandler = new CancelAttendanceCommandHandler(eventExistenceChecker, attendanceRepository);
 
   return { setHandler, cancelHandler, attendanceRepository };
 }
