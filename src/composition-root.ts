@@ -33,7 +33,7 @@ import { createConnection } from './shared/infrastructure/persistence/sqlite/con
 export interface Config {
   nodeEnv: 'test' | 'development' | 'production';
   dbPath: string;
-  // Logger wiring (issue #1): defaults to a real pino logger for dev/prod so
+  // Logger wiring: defaults to a real pino logger for dev/prod so
   // `request.log.error` in the error handler actually logs somewhere, and to
   // disabled for 'test' to keep test output clean. Either can be overridden
   // explicitly, and `loggerInstance` lets a test inject a spy/fake logger to

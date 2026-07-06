@@ -18,7 +18,7 @@ export default tseslint.config(
   {
     // The hand-rolled CQRS bus is keyed by class constructor and stores
     // heterogeneous handlers; `any`/`Function` here are the deliberate
-    // erasure point documented in design §3.2 (ADR 0004), not sloppiness.
+    // erasure point documented in ADR 0004, not sloppiness.
     files: ['src/shared/domain/bus/**/*.ts', 'src/shared/infrastructure/bus/**/*.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
@@ -50,7 +50,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/attendance(/|$)|(^|/)attendance/(domain|application|infrastructure)(/|$)',
-              message: 'The events context must not import from the attendance context (hexagonal boundary, design §6).',
+              message: 'The events context must not import from the attendance context (hexagonal boundary, ADR 0001).',
             },
           ],
           paths: [
@@ -72,7 +72,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/attendance(/|$)|(^|/)attendance/(domain|application|infrastructure)(/|$)',
-              message: 'The events context must not import from the attendance context (hexagonal boundary, design §6).',
+              message: 'The events context must not import from the attendance context (hexagonal boundary, ADR 0001).',
             },
           ],
           paths: [
@@ -94,7 +94,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/attendance(/|$)|(^|/)attendance/(domain|application|infrastructure)(/|$)',
-              message: 'The events context must not import from the attendance context (hexagonal boundary, design §6).',
+              message: 'The events context must not import from the attendance context (hexagonal boundary, ADR 0001).',
             },
           ],
         },
@@ -112,7 +112,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/events(/|$)|(^|/)events/(domain|application|infrastructure)(/|$)',
-              message: 'The attendance context must not import from the events context (hexagonal boundary, design §6).',
+              message: 'The attendance context must not import from the events context (hexagonal boundary, ADR 0001).',
             },
           ],
           paths: [
@@ -134,7 +134,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/events(/|$)|(^|/)events/(domain|application|infrastructure)(/|$)',
-              message: 'The attendance context must not import from the events context (hexagonal boundary, design §6).',
+              message: 'The attendance context must not import from the events context (hexagonal boundary, ADR 0001).',
             },
           ],
           paths: [
@@ -156,7 +156,7 @@ export default tseslint.config(
           patterns: [
             {
               regex: '(^|/)contexts/events(/|$)|(^|/)events/(domain|application|infrastructure)(/|$)',
-              message: 'The attendance context must not import from the events context (hexagonal boundary, design §6).',
+              message: 'The attendance context must not import from the events context (hexagonal boundary, ADR 0001).',
             },
           ],
         },

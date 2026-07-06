@@ -59,7 +59,7 @@ function hasNumberStatusCode(error: unknown): error is { statusCode: number } {
 }
 
 // Safety net for FastifyError codes we haven't named explicitly above
-// (issue #2): any Fastify-originated error still carries its own 4xx
+// Any Fastify-originated error still carries its own 4xx
 // statusCode, so we surface that instead of silently falling through to the
 // generic 500 branch. Only client errors (4xx) qualify: a FastifyError with a
 // 5xx statusCode is a genuine server fault and keeps the default 500 handling

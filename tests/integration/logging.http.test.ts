@@ -29,7 +29,7 @@ interface SpyLogger extends FastifyBaseLogger {
 }
 
 // Fastify accepts a custom `loggerInstance` conforming to FastifyBaseLogger
-// (issue #1): this lets the test observe what `request.log.error` receives
+// This lets the test observe what `request.log.error` receives
 // without depending on pino's real output stream. `child` returns the same
 // instance so the spy set on the parent also captures per-request logging.
 function createSpyLogger(): SpyLogger {
