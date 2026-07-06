@@ -9,7 +9,7 @@ export class EventNotFoundError extends DomainError {
 }
 
 // Defensive: seeded events are always valid, this guards against malformed
-// data reaching the domain from an adapter (see design §1.3).
+// data reaching the domain from an adapter.
 export class InvalidEventDataError extends DomainError {
   readonly code = 'INVALID_EVENT_DATA';
 }

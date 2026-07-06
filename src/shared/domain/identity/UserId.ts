@@ -1,10 +1,9 @@
 import { MissingUserIdentityError } from './errors.js';
 
 // A whitespace-only id is treated as equivalent to a missing identity: there
-// is no dedicated "invalid user id" DomainError (design §1.3 lists only
-// status/identity errors), and an empty id can never denote a real,
-// distinguishable user, so reusing MISSING_USER_IDENTITY keeps the HTTP
-// contract (400) consistent instead of leaking a bare Error as a 500.
+// is no dedicated "invalid user id" DomainError, and an empty id can never
+// denote a real, distinguishable user, so reusing MISSING_USER_IDENTITY keeps
+// the HTTP contract (400) consistent instead of leaking a bare Error as a 500.
 export class UserId {
   private constructor(private readonly value: string) {}
 

@@ -14,8 +14,8 @@ interface ProblemMapping {
   title: string;
 }
 
-// Mapped by `error.code` (design §4.4), not `instanceof`: keeps the mapping
-// table declarative and decoupled from the concrete error class hierarchy.
+// Mapped by `error.code`, not `instanceof`: keeps the mapping table
+// declarative and decoupled from the concrete error class hierarchy.
 const PROBLEM_BY_CODE: Record<string, ProblemMapping> = {
   EVENT_NOT_FOUND: { status: 404, type: '/problems/event-not-found', title: 'Event not found' },
   INVALID_ATTENDANCE_STATUS: {

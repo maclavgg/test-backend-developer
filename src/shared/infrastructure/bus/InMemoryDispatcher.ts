@@ -14,8 +14,15 @@ type Ctor<T> = new (...args: any[]) => T;
 export class InMemoryDispatcher implements Dispatcher {
   private readonly handlers = new Map<Function, Handler>();
 
-  register<T extends Command | Query>(type: Ctor<T>, handler: Handler): void {
-    this.handlers.set(type, handler);
+  register<C extends Command | Query, R>(
+    type: Ctor<C>,
+    handler: CommandHandler<C & Command, R> | QueryHandler<C & Query, R>,
+  ): void {
+    // The Map itself is still untyped internally (Handler = CommandHandler<any, any> |
+    // QueryHandler<any, any>): the compiler enforces the ctor<->handler pairing at each
+    // `register` call site, but does not carry that pairing through storage and back
+    // out at `dispatch` (see the `as any` there, and ADR 0004).
+    this.handlers.set(type, handler as Handler);
   }
 
   async dispatch<R>(message: Command | Query): Promise<R> {

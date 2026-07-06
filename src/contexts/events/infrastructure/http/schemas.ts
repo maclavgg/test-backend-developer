@@ -1,6 +1,5 @@
 // Shape validated by Fastify/AJV (types, required); existence and business
-// rules stay in domain/application (design §4.2 — the schema never queries
-// the database).
+// rules stay in domain/application — the schema never queries the database.
 export const eventParamsSchema = {
   type: 'object',
   required: ['eventId'],

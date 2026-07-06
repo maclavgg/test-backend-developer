@@ -22,9 +22,9 @@ export class SetAttendanceCommandHandler implements CommandHandler<SetAttendance
     private readonly userRepository: UserRepository,
   ) {}
 
-  // Validation order (design §3.3): event -> status -> user. Identity was
-  // already checked by the HTTP pre-handler, but the use case revalidates it
-  // to stay usable/testable on its own, outside of HTTP.
+  // Validation order: event -> status -> user. Identity was already checked
+  // by the HTTP pre-handler, but the use case revalidates it to stay
+  // usable/testable on its own, outside of HTTP.
   async execute(command: SetAttendanceCommand): Promise<SetAttendanceResult> {
     const eventId = EventId.create(command.eventId);
     const eventExists = await this.eventExistenceChecker.exists(eventId);

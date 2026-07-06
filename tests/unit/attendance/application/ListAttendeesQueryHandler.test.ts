@@ -26,10 +26,11 @@ function buildHandlers(users: User[] = [User.create({ id: 'u1', name: 'Ada Lovel
   const eventExistenceChecker = fakeEventExistenceChecker(['evt-1']);
   const attendanceRepository = new InMemoryAttendanceRepository();
   const userRepository = new InMemoryUserRepository(users);
+  const warnSpy = vi.fn((_message: string) => undefined);
   const setHandler = new SetAttendanceCommandHandler(eventExistenceChecker, attendanceRepository, userRepository);
-  const listHandler = new ListAttendeesQueryHandler(eventExistenceChecker, attendanceRepository, userRepository);
+  const listHandler = new ListAttendeesQueryHandler(eventExistenceChecker, attendanceRepository, userRepository, warnSpy);
 
-  return { eventExistenceChecker, setHandler, listHandler, attendanceRepository, userRepository };
+  return { eventExistenceChecker, setHandler, listHandler, attendanceRepository, userRepository, warnSpy };
 }
 
 describe('ListAttendeesQueryHandler', () => {
@@ -84,8 +85,7 @@ describe('ListAttendeesQueryHandler', () => {
     // row but no matching user record (e.g. deleted from the identity store
     // after confirming), so it must be excluded rather than shown with an
     // empty name.
-    const { attendanceRepository, listHandler } = buildHandlers([User.create({ id: 'u1', name: 'Ada Lovelace' })]);
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { attendanceRepository, listHandler, warnSpy } = buildHandlers([User.create({ id: 'u1', name: 'Ada Lovelace' })]);
     await attendanceRepository.upsert(
       Attendance.of(UserId.create('u1'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')),
     );

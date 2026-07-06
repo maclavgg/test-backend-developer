@@ -1,3 +1,4 @@
+import type Database from 'better-sqlite3';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 
 import { seedIfEmpty } from '../db/seed.js';
@@ -57,12 +58,15 @@ export interface Repositories {
   events: EventRepository;
   attendance: AttendanceRepository;
   users: UserRepository;
+  // Only set when the sqlite adapter is in use, so buildAppFromRepositories
+  // can register the matching onClose hook; absent for the in-memory adapters.
+  db?: Database.Database;
 }
 
-// The composition root is the only place that knows concrete adapters
-// (design §6): test -> in-memory, dev/prod -> sqlite. Integration tests can
-// still exercise the real sqlite adapter by injecting a non-'test' config
-// with dbPath=':memory:' (design §5.2), without touching NODE_ENV.
+// The composition root is the only place that knows concrete adapters: test
+// -> in-memory, dev/prod -> sqlite. Integration tests can still exercise the
+// real sqlite adapter by injecting a non-'test' config with dbPath=':memory:',
+// without touching NODE_ENV.
 export function buildRepositories(config: Config): Repositories {
   if (config.nodeEnv === 'test') {
     return {
@@ -78,16 +82,17 @@ export function buildRepositories(config: Config): Repositories {
     events: new SqliteEventRepository(db),
     attendance: new SqliteAttendanceRepository(db),
     users: new SqliteUserRepository(db),
+    db,
   };
 }
 
-function buildDispatcher(repositories: Repositories): Dispatcher {
+function buildDispatcher(repositories: Repositories, warn: (message: string) => void): Dispatcher {
   const dispatcher = new InMemoryDispatcher();
 
-  // The only place allowed to know both contexts (design §6): a tiny inline
-  // adapter satisfying attendance's EventExistenceChecker port by delegating
-  // to the events context's own repository, so attendance never imports
-  // events' EventRepository directly.
+  // The only place allowed to know both contexts: a tiny inline adapter
+  // satisfying attendance's EventExistenceChecker port by delegating to the
+  // events context's own repository, so attendance never imports events'
+  // EventRepository directly.
   const eventExistenceChecker: EventExistenceChecker = {
     exists: (id) => repositories.events.exists(id),
   };
@@ -104,19 +109,19 @@ function buildDispatcher(repositories: Repositories): Dispatcher {
   );
   dispatcher.register(
     ListAttendeesQuery,
-    new ListAttendeesQueryHandler(eventExistenceChecker, repositories.attendance, repositories.users),
+    new ListAttendeesQueryHandler(eventExistenceChecker, repositories.attendance, repositories.users, warn),
   );
 
   return dispatcher;
 }
 
-// Manual wiring, no DI container (design §6, ADR 0001): this function IS the
-// visible dependency graph. Order: repositories -> handlers -> dispatcher ->
-// pre-handler -> Fastify app (routes + schemas + error handler). Split into
-// buildRepositories + buildAppFromRepositories so integration tests can wire
-// the same app graph around hand-picked repositories (e.g. pre-seeded
-// in-memory adapters for the cross-adapter determinism check in 5.5),
-// without duplicating this wiring.
+// Manual wiring, no DI container (ADR 0001): this function IS the visible
+// dependency graph. Order: repositories -> Fastify app -> dispatcher (needs
+// app.log for the warn seam) -> pre-handler -> routes + error handler. Split
+// into buildRepositories + buildAppFromRepositories so integration tests can
+// wire the same app graph around hand-picked repositories (e.g. pre-seeded
+// in-memory adapters for the cross-adapter determinism check), without
+// duplicating this wiring.
 export function buildApp(config: Config): FastifyInstance {
   const repositories = buildRepositories(config);
   return buildAppFromRepositories(repositories, resolveLoggerOptions(config));
@@ -126,13 +131,26 @@ export function buildAppFromRepositories(
   repositories: Repositories,
   loggerOptions: LoggerOptions = { logger: false },
 ): FastifyInstance {
-  const dispatcher = buildDispatcher(repositories);
+  const app = Fastify(loggerOptions);
+
+  // Closure instead of a bound method reference: `app` is only fully wired
+  // once this function returns, but by the time a request actually triggers
+  // a warning, the closure already sees the real, ready-to-use logger.
+  const dispatcher = buildDispatcher(repositories, (message) => app.log.warn(message));
   const identityPreHandler = createIdentityPreHandler(repositories.users);
 
-  const app = Fastify(loggerOptions);
   registerErrorHandler(app);
   registerEventRoutes(app, dispatcher);
   registerAttendanceRoutes(app, dispatcher, identityPreHandler);
+
+  // Only the sqlite adapter owns a connection that needs releasing; the
+  // in-memory adapters have nothing to close.
+  if (repositories.db !== undefined) {
+    const db = repositories.db;
+    app.addHook('onClose', () => {
+      db.close();
+    });
+  }
 
   return app;
 }

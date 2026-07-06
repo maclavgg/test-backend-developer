@@ -11,14 +11,21 @@ export interface QueryHandler<Q extends Query, R> {
   execute(query: Q): Promise<R>;
 }
 
-type Handler = CommandHandler<any, any> | QueryHandler<any, any>;
 type Ctor<T> = new (...args: any[]) => T;
 
-// Port (design §3.2 / ADR 0004): the bus is itself a hexagonal port. The
-// in-memory, synchronous implementation lives in shared/infrastructure/bus
-// as an adapter; a future async/queue-backed adapter would satisfy this same
+// Port (ADR 0004): the bus is itself a hexagonal port. The in-memory,
+// synchronous implementation lives in shared/infrastructure/bus as an
+// adapter; a future async/queue-backed adapter would satisfy this same
 // contract without touching domain or application code.
 export interface Dispatcher {
-  register<T extends Command | Query>(type: Ctor<T>, handler: Handler): void;
+  // Ties the handler's message type to the registered constructor's type as
+  // far as TS generics allow: passing a SetAttendanceCommand ctor together
+  // with a handler for a different command/query is a compile error. See
+  // ADR 0004 for the internal type-erasure tradeoff this still has at
+  // dispatch time.
+  register<C extends Command | Query, R>(
+    type: Ctor<C>,
+    handler: CommandHandler<C & Command, R> | QueryHandler<C & Query, R>,
+  ): void;
   dispatch<R>(message: Command | Query): Promise<R>;
 }

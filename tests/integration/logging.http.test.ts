@@ -9,7 +9,7 @@ import { InMemoryAttendanceRepository } from '../../src/contexts/attendance/infr
 import { InMemoryUserRepository } from '../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
 // A repository stub that always fails with an unmapped error, so the error
-// handler's 500/unmapped branch is exercised on demand (design §4.4).
+// handler's 500/unmapped branch is exercised on demand.
 class ThrowingEventRepository implements EventRepository {
   async findAll(): Promise<Event[]> {
     throw new Error('database is on fire');

@@ -5,7 +5,7 @@ import { MissingUserIdentityError, UnknownUserError } from '../../../domain/iden
 import type { UserRepository } from '../../../domain/identity/UserRepository.js';
 
 // Module augmentation: `req.userId` is decorated by this pre-handler so the
-// controller can read an already-validated identity (design §4.3).
+// controller can read an already-validated identity.
 declare module 'fastify' {
   interface FastifyRequest {
     userId?: string;
@@ -14,7 +14,7 @@ declare module 'fastify' {
 
 export type IdentityPreHandler = (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
 
-// Throws domain errors; the central error handler (4.1) converts them to
+// Throws domain errors; the central error handler converts them to
 // problem+json — this hook does not format responses itself.
 export function createIdentityPreHandler(userRepository: UserRepository): IdentityPreHandler {
   return async function identityPreHandler(request: FastifyRequest): Promise<void> {

@@ -10,8 +10,8 @@ interface EventParams {
 }
 
 // Thin controllers only: extract input, dispatch, let the schema serialize.
-// No business logic here (design §4.1); covered by Phase 5 integration tests
-// rather than a dedicated unit test (documented exception, wiring is mechanical).
+// No business logic here; covered by integration tests rather than a
+// dedicated unit test (documented exception, wiring is mechanical).
 export function registerEventRoutes(app: FastifyInstance, dispatcher: Dispatcher): void {
   app.get('/events', { schema: { response: eventSummaryResponseSchema } }, async () => {
     return dispatcher.dispatch(new ListEventsQuery());

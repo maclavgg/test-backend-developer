@@ -15,8 +15,8 @@ export interface SeedUser {
   name: string;
 }
 
-// Deterministic dataset (design §5.5): fixed ids so dev, demo and tests see
-// the exact same events/users on every run, across in-memory and sqlite.
+// Deterministic dataset: fixed ids so dev, demo and tests see the exact same
+// events/users on every run, across in-memory and sqlite.
 export const seedEvents: readonly SeedEvent[] = [
   {
     id: 'evt-1',
@@ -63,8 +63,8 @@ export function runSeed(db: Database.Database): void {
   }
 }
 
-// Only seeds when the database is empty (design §5.5): avoids clobbering
-// operator-modified data on every application restart.
+// Only seeds when the database is empty: avoids clobbering operator-modified
+// data on every application restart.
 export function seedIfEmpty(db: Database.Database): void {
   const row = db.prepare('SELECT COUNT(*) AS count FROM events').get() as { count: number };
   if (row.count === 0) {
