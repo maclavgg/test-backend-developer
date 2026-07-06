@@ -21,10 +21,16 @@ export class InMemoryAttendanceRepository implements AttendanceRepository {
     this.attendances.delete(key(userId, eventId));
   }
 
+  // Ordered by user id so the attendee listing is deterministic across runs
+  // and matches the sqlite adapter's sort (SqliteAttendanceRepository).
   async findConfirmedByEvent(eventId: EventId): Promise<Attendance[]> {
-    return Array.from(this.attendances.values()).filter(
-      (attendance) => attendance.getEventId().equals(eventId) && attendance.getStatus().isConfirmed(),
-    );
+    return Array.from(this.attendances.values())
+      .filter((attendance) => attendance.getEventId().equals(eventId) && attendance.getStatus().isConfirmed())
+      .sort((a, b) => {
+        const left = a.getUserId().toString();
+        const right = b.getUserId().toString();
+        return left < right ? -1 : left > right ? 1 : 0;
+      });
   }
 
   async find(userId: UserId, eventId: EventId): Promise<Attendance | null> {

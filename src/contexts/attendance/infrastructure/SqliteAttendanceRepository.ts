@@ -19,10 +19,10 @@ function toAttendance(row: AttendanceRow): Attendance {
 export class SqliteAttendanceRepository implements AttendanceRepository {
   constructor(private readonly db: Database.Database) {}
 
-  // Design §5.3: a SELECT on the PK inside the same transaction as the
-  // upsert distinguishes INSERT (created=true, HTTP 201) from UPDATE
-  // (created=false, HTTP 200) without a second round-trip or race condition
-  // (better-sqlite3 serializes writes).
+  // A SELECT on the PK inside the same transaction as the upsert
+  // distinguishes INSERT (created=true, HTTP 201) from UPDATE (created=false,
+  // HTTP 200) without a second round-trip or race condition (better-sqlite3
+  // serializes writes).
   async upsert(attendance: Attendance): Promise<UpsertResult> {
     const userId = attendance.getUserId().toString();
     const eventId = attendance.getEventId().toString();
@@ -53,9 +53,13 @@ export class SqliteAttendanceRepository implements AttendanceRepository {
     this.db.prepare('DELETE FROM attendances WHERE user_id = ? AND event_id = ?').run(userId.toString(), eventId.toString());
   }
 
+  // Ordered by user_id so the attendee listing is deterministic across runs
+  // and matches the in-memory adapter's sort (InMemoryAttendanceRepository).
   async findConfirmedByEvent(eventId: EventId): Promise<Attendance[]> {
     const rows = this.db
-      .prepare<[string, string], AttendanceRow>('SELECT user_id, event_id, status FROM attendances WHERE event_id = ? AND status = ?')
+      .prepare<[string, string], AttendanceRow>(
+        'SELECT user_id, event_id, status FROM attendances WHERE event_id = ? AND status = ? ORDER BY user_id',
+      )
       .all(eventId.toString(), 'confirmed');
     return rows.map(toAttendance);
   }

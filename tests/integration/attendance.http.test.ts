@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { buildApp } from '../../src/composition-root.js';
 
-// Integration tests hit the real sqlite adapter through the composition root
-// (design §5.2/§7): dbPath=':memory:' with a non-'test' nodeEnv forces sqlite
-// without touching disk.
+// Integration tests hit the real sqlite adapter through the composition root:
+// dbPath=':memory:' with a non-'test' nodeEnv forces sqlite without touching disk.
 function buildTestApp(): FastifyInstance {
   return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
@@ -105,6 +104,7 @@ describe('PUT /events/:eventId/attendance', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.json()).toMatchObject({ status: 400, type: '/problems/missing-user-identity' });
 
     const attendees = await app.inject({ method: 'GET', url: '/events/evt-1/attendees' });
     expect(attendees.json()).toEqual([]);
@@ -171,5 +171,17 @@ describe('DELETE /events/:eventId/attendance', () => {
     expect(response.statusCode).toBe(404);
     expect(response.headers['content-type']).toContain('application/problem+json');
     expect(response.json()).toMatchObject({ status: 404, type: '/problems/event-not-found' });
+  });
+
+  it('rejects a request with an unknown user id', async () => {
+    const response = await app.inject({
+      method: 'DELETE',
+      url: '/events/evt-1/attendance',
+      headers: { 'x-user-id': 'ghost' },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.json()).toMatchObject({ status: 403, type: '/problems/unknown-user' });
   });
 });

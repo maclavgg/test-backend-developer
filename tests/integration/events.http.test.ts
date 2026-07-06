@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { seedEvents } from '../../db/seed.js';
 import { buildApp } from '../../src/composition-root.js';
 
-// Integration tests hit the real sqlite adapter through the composition root
-// (design §5.2/§7): dbPath=':memory:' with a non-'test' nodeEnv forces sqlite
-// without touching disk.
+// Integration tests hit the real sqlite adapter through the composition root:
+// dbPath=':memory:' with a non-'test' nodeEnv forces sqlite without touching disk.
 function buildTestApp(): FastifyInstance {
   return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
@@ -24,6 +23,14 @@ describe('GET /events', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json() as { id: string }[];
     expect(body.map((event) => event.id).sort()).toEqual([...seedEvents.map((event) => event.id)].sort());
+  });
+
+  it('returns seeded events ordered by date', async () => {
+    const response = await app.inject({ method: 'GET', url: '/events' });
+
+    const body = response.json() as { id: string }[];
+    const expectedOrder = [...seedEvents].sort((a, b) => (a.date < b.date ? -1 : 1)).map((event) => event.id);
+    expect(body.map((event) => event.id)).toEqual(expectedOrder);
   });
 });
 

@@ -100,7 +100,7 @@ function buildDispatcher(repositories: Repositories): Dispatcher {
   );
   dispatcher.register(
     CancelAttendanceCommand,
-    new CancelAttendanceCommandHandler(eventExistenceChecker, repositories.attendance),
+    new CancelAttendanceCommandHandler(eventExistenceChecker, repositories.attendance, repositories.users),
   );
   dispatcher.register(
     ListAttendeesQuery,

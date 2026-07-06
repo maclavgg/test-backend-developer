@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { buildApp } from '../../src/composition-root.js';
 
-// Integration tests hit the real sqlite adapter through the composition root
-// (design §5.2/§7): dbPath=':memory:' with a non-'test' nodeEnv forces sqlite
-// without touching disk.
+// Integration tests hit the real sqlite adapter through the composition root:
+// dbPath=':memory:' with a non-'test' nodeEnv forces sqlite without touching disk.
 function buildTestApp(): FastifyInstance {
   return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }

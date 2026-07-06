@@ -25,8 +25,12 @@ function toEvent(row: EventRow): Event {
 export class SqliteEventRepository implements EventRepository {
   constructor(private readonly db: Database.Database) {}
 
+  // Ordered by event_date then id so listings are deterministic across runs
+  // and match the in-memory adapter's sort (InMemoryEventRepository).
   async findAll(): Promise<Event[]> {
-    const rows = this.db.prepare<[], EventRow>('SELECT id, title, description, event_date, location FROM events').all();
+    const rows = this.db
+      .prepare<[], EventRow>('SELECT id, title, description, event_date, location FROM events ORDER BY event_date, id')
+      .all();
     return rows.map(toEvent);
   }
 

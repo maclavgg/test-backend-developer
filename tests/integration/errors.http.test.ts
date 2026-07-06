@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { buildApp } from '../../src/composition-root.js';
 
-// Integration tests hit the real sqlite adapter through the composition root
-// (design §5.2/§7): dbPath=':memory:' with a non-'test' nodeEnv forces sqlite
-// without touching disk.
+// Integration tests hit the real sqlite adapter through the composition root:
+// dbPath=':memory:' with a non-'test' nodeEnv forces sqlite without touching disk.
 function buildTestApp(): FastifyInstance {
   return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
@@ -61,8 +60,14 @@ const errorCases: ErrorCase[] = [
   {
     name: 'missing identity on PUT attendance',
     status: 400,
-    type: '/problems/validation-error',
+    type: '/problems/missing-user-identity',
     request: { method: 'PUT', url: '/events/evt-1/attendance', payload: { status: 'confirmed' } },
+  },
+  {
+    name: 'missing identity on DELETE attendance',
+    status: 400,
+    type: '/problems/missing-user-identity',
+    request: { method: 'DELETE', url: '/events/evt-1/attendance' },
   },
   {
     name: 'unknown user on PUT attendance',
@@ -74,6 +79,12 @@ const errorCases: ErrorCase[] = [
       headers: { 'x-user-id': 'ghost' },
       payload: { status: 'confirmed' },
     },
+  },
+  {
+    name: 'unknown user on DELETE attendance',
+    status: 403,
+    type: '/problems/unknown-user',
+    request: { method: 'DELETE', url: '/events/evt-1/attendance', headers: { 'x-user-id': 'ghost' } },
   },
   {
     name: 'whitespace-only event id on GET detail',

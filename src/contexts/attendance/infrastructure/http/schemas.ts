@@ -6,19 +6,14 @@ export const eventIdParamsSchema = {
   },
 } as const;
 
-// Rejected with 400 by Fastify BEFORE the identity pre-handler runs if the
-// header is missing entirely; the pre-handler still re-checks (design §4.2/4.3
-// defense in depth for callers that bypass schema validation).
-export const identityHeadersSchema = {
-  type: 'object',
-  required: ['x-user-id'],
-  properties: {
-    'x-user-id': { type: 'string', minLength: 1 },
-  },
-} as const;
+// No schema for the X-User-Id header on purpose: the identity pre-handler is
+// the single source of truth for that check. A schema-level `required` would
+// reject a missing header before the pre-handler runs, masking the intended
+// MissingUserIdentityError -> 400 /problems/missing-user-identity mapping
+// behind Fastify's generic validation-error response.
 
-// Enum rejects an invalid status with 400 before it ever reaches the domain
-// (design §4.2); the domain still validates on its own for non-HTTP callers.
+// Enum rejects an invalid status with 400 before it ever reaches the domain;
+// the domain still validates on its own for non-HTTP callers.
 export const setAttendanceBodySchema = {
   type: 'object',
   required: ['status'],

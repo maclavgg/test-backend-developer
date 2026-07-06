@@ -9,7 +9,6 @@ import type { SetAttendanceResult } from '../../application/SetAttendanceCommand
 import {
   attendeesResponseSchema,
   eventIdParamsSchema,
-  identityHeadersSchema,
   setAttendanceBodySchema,
   setAttendanceResponseSchema,
 } from './schemas.js';
@@ -24,8 +23,8 @@ interface SetAttendanceBody {
 
 // Thin controllers only: extract input (including req.userId, decorated by
 // the identity pre-handler), dispatch, map created->status code. No business
-// logic here (design §4.1); covered by Phase 5 integration tests rather than
-// a dedicated unit test (documented exception, wiring is mechanical).
+// logic here; covered by integration tests rather than a dedicated unit test
+// (documented exception, wiring is mechanical).
 export function registerAttendanceRoutes(
   app: FastifyInstance,
   dispatcher: Dispatcher,
@@ -37,7 +36,6 @@ export function registerAttendanceRoutes(
       preHandler: identityPreHandler,
       schema: {
         params: eventIdParamsSchema,
-        headers: identityHeadersSchema,
         body: setAttendanceBodySchema,
         response: setAttendanceResponseSchema,
       },
@@ -52,7 +50,7 @@ export function registerAttendanceRoutes(
 
   app.delete<{ Params: EventIdParams }>(
     '/events/:eventId/attendance',
-    { preHandler: identityPreHandler, schema: { params: eventIdParamsSchema, headers: identityHeadersSchema } },
+    { preHandler: identityPreHandler, schema: { params: eventIdParamsSchema } },
     async (request, reply) => {
       const command = new CancelAttendanceCommand(request.userId ?? '', request.params.eventId);
       await dispatcher.dispatch(command);

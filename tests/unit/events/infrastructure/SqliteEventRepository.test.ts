@@ -22,6 +22,22 @@ describe('SqliteEventRepository', () => {
     expect(events[0]?.toPrimitives().id).toBe('evt-1');
   });
 
+  it('returns events ordered by date, then id when dates are equal', async () => {
+    const db = createConnection(':memory:');
+    const insertEvent = db.prepare(
+      'INSERT INTO events (id, title, description, event_date, location) VALUES (?, ?, ?, ?, ?)',
+    );
+    insertEvent.run('evt-b', 'Later event', '', '2026-09-01T10:00:00.000Z', 'Hall B');
+    insertEvent.run('evt-a', 'Earliest event', '', '2026-08-01T10:00:00.000Z', 'Hall A');
+    insertEvent.run('evt-z', 'Tie on date, z', '', '2026-08-01T10:00:00.000Z', 'Hall Z');
+    insertEvent.run('evt-y', 'Tie on date, y', '', '2026-08-01T10:00:00.000Z', 'Hall Y');
+    repository = new SqliteEventRepository(db);
+
+    const events = await repository.findAll();
+
+    expect(events.map((event) => event.toPrimitives().id)).toEqual(['evt-a', 'evt-y', 'evt-z', 'evt-b']);
+  });
+
   it('returns an event by id', async () => {
     const event = await repository.findById(EventId.create('evt-1'));
 

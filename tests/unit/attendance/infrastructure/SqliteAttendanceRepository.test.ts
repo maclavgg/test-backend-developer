@@ -79,6 +79,24 @@ describe('SqliteAttendanceRepository', () => {
     expect(confirmed[0]?.getUserId().toString()).toBe('u1');
   });
 
+  it('returns confirmed attendees ordered by user id regardless of insertion order', async () => {
+    const db = createConnection(':memory:');
+    db.prepare(
+      'INSERT INTO events (id, title, description, event_date, location) VALUES (?, ?, ?, ?, ?)',
+    ).run('evt-1', 'Tech conference', '', '2026-08-01T10:00:00.000Z', 'Main hall');
+    db.prepare('INSERT INTO users (id, name) VALUES (?, ?)').run('u3', 'Grace Hopper');
+    db.prepare('INSERT INTO users (id, name) VALUES (?, ?)').run('u1', 'Ada Lovelace');
+    db.prepare('INSERT INTO users (id, name) VALUES (?, ?)').run('u2', 'Alan Turing');
+    repository = new SqliteAttendanceRepository(db);
+    await repository.upsert(Attendance.of(UserId.create('u3'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')));
+    await repository.upsert(Attendance.of(UserId.create('u1'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')));
+    await repository.upsert(Attendance.of(UserId.create('u2'), EventId.create('evt-1'), AttendanceStatus.fromString('confirmed')));
+
+    const confirmed = await repository.findConfirmedByEvent(EventId.create('evt-1'));
+
+    expect(confirmed.map((attendance) => attendance.getUserId().toString())).toEqual(['u1', 'u2', 'u3']);
+  });
+
   it('returns null when the attendance does not exist', async () => {
     const stored = await repository.find(UserId.create('u1'), EventId.create('evt-1'));
 

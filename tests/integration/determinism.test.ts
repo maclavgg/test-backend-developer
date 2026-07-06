@@ -9,9 +9,9 @@ import { InMemoryAttendanceRepository } from '../../src/contexts/attendance/infr
 import { User } from '../../src/shared/domain/identity/User.js';
 import { InMemoryUserRepository } from '../../src/shared/infrastructure/identity/InMemoryUserRepository.js';
 
-// Both adapters are wired around the exact same seed dataset (design §5.4/§5.5):
-// sqlite gets it via seedIfEmpty on startup, in-memory is constructed already
-// seeded here. This is the only way to compare them fairly.
+// Both adapters are wired around the exact same seed dataset: sqlite gets it
+// via seedIfEmpty on startup, in-memory is constructed already seeded here.
+// This is the only way to compare them fairly.
 function buildSqliteApp(): FastifyInstance {
   return buildApp({ nodeEnv: 'production', dbPath: ':memory:', logger: false });
 }
@@ -26,13 +26,15 @@ function buildInMemoryApp(): FastifyInstance {
 }
 
 describe('cross-adapter determinism', () => {
-  it('returns an equivalent list of events from both adapters', async () => {
+  it('returns an equivalent, identically ordered list of events from both adapters', async () => {
     const sqliteResponse = await buildSqliteApp().inject({ method: 'GET', url: '/events' });
     const inMemoryResponse = await buildInMemoryApp().inject({ method: 'GET', url: '/events' });
 
     expect(inMemoryResponse.statusCode).toBe(sqliteResponse.statusCode);
-    const sortById = (events: { id: string }[]) => [...events].sort((a, b) => a.id.localeCompare(b.id));
-    expect(sortById(inMemoryResponse.json())).toEqual(sortById(sqliteResponse.json()));
+    // Both adapters sort by event_date then id, so comparing the raw arrays
+    // (no re-sorting here) is what actually proves the order is deterministic
+    // and identical across adapters, not just that the same set is returned.
+    expect(inMemoryResponse.json()).toEqual(sqliteResponse.json());
   });
 
   it('returns an equivalent event detail from both adapters', async () => {

@@ -55,6 +55,22 @@ describe('ListAttendeesQueryHandler', () => {
     expect(result).toEqual([]);
   });
 
+  it('returns confirmed attendees ordered by user id regardless of confirmation order', async () => {
+    const users = [
+      User.create({ id: 'u1', name: 'Ada Lovelace' }),
+      User.create({ id: 'u2', name: 'Alan Turing' }),
+      User.create({ id: 'u3', name: 'Grace Hopper' }),
+    ];
+    const { setHandler, listHandler } = buildHandlers(users);
+    await setHandler.execute(new SetAttendanceCommand('u3', 'evt-1', 'confirmed'));
+    await setHandler.execute(new SetAttendanceCommand('u1', 'evt-1', 'confirmed'));
+    await setHandler.execute(new SetAttendanceCommand('u2', 'evt-1', 'confirmed'));
+
+    const result = await listHandler.execute(new ListAttendeesQuery('evt-1'));
+
+    expect(result.map((attendee) => attendee.userId)).toEqual(['u1', 'u2', 'u3']);
+  });
+
   it('throws EventNotFoundError when the event is unknown', async () => {
     const { listHandler } = buildHandlers();
 
